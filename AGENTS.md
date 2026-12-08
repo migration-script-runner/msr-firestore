@@ -58,6 +58,7 @@ Use only commands verified in the current repository. Do not assume package scri
 ## Git and GitHub Workflow
 
 - Work in this repository. Do not move project changes to another checkout unless explicitly requested.
+- Run every `gh` command only from this repository root. Before each invocation, confirm that `pwd` matches `git rev-parse --show-toplevel`; never run `gh` from another checkout or directory.
 - Never stage, commit, push, create or update pull requests, or mutate issues unless the user explicitly asks.
 - Before a requested remote operation, inspect the current branch, working tree, remote state, and applicable local instructions.
 - Do not guess issue numbers, branch targets, labels, milestones, package names, or release versions; verify them from current repository or remote state.
