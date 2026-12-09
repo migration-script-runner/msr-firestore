@@ -10,7 +10,11 @@ MSR Firestore aims to provide an MSR adapter for migration workflows targeting C
 
 ## Development status
 
-This repository is currently a starter scaffold. It contains repository guidance and a license, but no package manifest, adapter implementation, test suite, documentation site, or CI workflows.
+This repository now has an npm package and a minimal TypeScript build, lint, and toolchain test setup. The adapter API and migration behavior are still planned; no adapter implementation, documentation site, or CI workflows are present yet.
+
+## Development
+
+Use a supported Node.js LTS line (22, 24, or 26). Install dependencies with `npm ci`, then run `npm run build`, `npm run lint`, or `npm test`. The test suite currently checks package metadata and that the configured public entry point builds and loads; it does not test migration behavior.
 
 ## License
 
