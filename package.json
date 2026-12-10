@@ -1,0 +1,59 @@
+{
+  "name": "@migration-script-runner/firestore",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "description": "Cloud Firestore adapter for Migration Script Runner",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist", "LICENSE", "README.md"],
+  "scripts": {
+    "clean": "rimraf ./dist",
+    "build": "npm run clean && tsc --project tsconfig.json",
+    "lint": "eslint src test type-tests eslint.config.mjs",
+    "test:types": "tsc --noEmit --project tsconfig.type-tests.json",
+    "test": "npm run lint && npm run build && npm run test:types && node --test"
+  },
+  "keywords": [
+    "migration",
+    "migration-script-runner",
+    "msr",
+    "cloud-firestore",
+    "google-cloud-firestore"
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || ^26.0.0"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "9.4.1",
+    "@migration-script-runner/core": "^1.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.5",
+    "eslint": "^10.15.0",
+    "rimraf": "^6.1.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/migration-script-runner/msr-firestore.git"
+  },
+  "bugs": {
+    "url": "https://github.com/migration-script-runner/msr-firestore/issues"
+  },
+  "homepage": "https://github.com/migration-script-runner/msr-firestore#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

@@ -4,7 +4,7 @@ These instructions apply to this repository. Prefer checked-in files as sources 
 
 ## Project Overview
 
-MSR Firestore is intended to be a Cloud Firestore adapter for Migration Script Runner (MSR). This checkout is an early scaffold: it currently has no package manifest, adapter implementation, tests, documentation site, or CI workflows. Do not describe planned behavior as implemented.
+MSR Firestore is intended to be a Cloud Firestore adapter for Migration Script Runner (MSR). This checkout currently provides an npm package/toolchain and the generic `FirestoreRunnerOptions` type alias to Core's `IRunnerOptions`; it is not a functional adapter. The real adapter API is planned for issue #7. Do not describe planned behavior as implemented.
 
 Before implementing Core integration, inspect the current MSR Core interfaces and documentation. Do not assume API names or compatibility from memory or from another adapter.
 
@@ -12,6 +12,13 @@ Before implementing Core integration, inspect the current MSR Core interfaces an
 
 - `README.md`: project purpose, current development status, and license link.
 - `LICENSE`: the repository's license terms.
+- `package.json` and `package-lock.json`: npm package metadata, dependencies, and supported scripts.
+- `tsconfig.json` and `eslint.config.mjs`: TypeScript build and lint configuration.
+- `tsconfig.type-tests.json`: compile-time checks for the public Core options type.
+- `src/index.ts`: public `FirestoreRunnerOptions` type alias; runtime adapter exports are planned for issue #7.
+- `test/toolchain.test.mjs` and `type-tests/`: package/toolchain checks; they do not test Firestore migration behavior.
+- `.gitignore` and `.npmrc`: generated-file exclusions and lockfile format.
+- `.nvmrc`: local Node.js 22 development line; supported LTS lines are recorded in `package.json` and `README.md`.
 - `.agents/skills/`: agent procedures copied from another MSR repository; check their scope before applying them here.
 
 Re-check the repository before referring to files that are not listed here. Add paths to this map only when those files exist.
