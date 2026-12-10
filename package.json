@@ -30,7 +30,7 @@
   ],
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
-    "node": ">=22.0.0"
+    "node": "^22.0.0 || ^24.0.0 || ^26.0.0"
   },
   "dependencies": {
     "@google-cloud/firestore": "9.4.1",

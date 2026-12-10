@@ -29,7 +29,7 @@ test('package identity and repository metadata agree', () => {
 });
 
 test('runtime and database dependencies match the support decisions', () => {
-    assert.equal(packageJson.engines.node, '>=22.0.0');
+    assert.equal(packageJson.engines.node, '^22.0.0 || ^24.0.0 || ^26.0.0');
     assert.match(packageJson.scripts.build, /^npm run clean && /);
     assert.match(packageJson.scripts.test, /npm run lint/);
     assert.equal(packageJson.dependencies['@google-cloud/firestore'], '9.4.1');
@@ -38,6 +38,7 @@ test('runtime and database dependencies match the support decisions', () => {
     assert.equal(packageLock.lockfileVersion, 3);
     assert.equal(packageLock.packages[''].name, packageJson.name);
     assert.equal(packageLock.packages[''].version, packageJson.version);
+    assert.equal(packageLock.packages[''].engines.node, packageJson.engines.node);
     assert.deepEqual(packageLock.packages[''].dependencies, packageJson.dependencies);
 });
 
