@@ -15,6 +15,9 @@ const packageLock = JSON.parse(
 
 test('package identity and repository metadata agree', () => {
     assert.equal(packageJson.name, '@migration-script-runner/firestore');
+    assert.equal(packageJson.version, '1.0.0');
+    assert.equal(packageJson.type, 'commonjs');
+    assert.deepEqual(packageJson.files, ['dist', 'LICENSE', 'README.md']);
     assert.equal(
         packageJson.repository.url,
         'git+https://github.com/migration-script-runner/msr-firestore.git'
@@ -27,6 +30,8 @@ test('package identity and repository metadata agree', () => {
 
 test('runtime and database dependencies match the support decisions', () => {
     assert.equal(packageJson.engines.node, '>=22.0.0');
+    assert.match(packageJson.scripts.build, /^npm run clean && /);
+    assert.match(packageJson.scripts.test, /npm run lint/);
     assert.equal(packageJson.dependencies['@google-cloud/firestore'], '9.4.1');
     assert.equal(packageJson.dependencies['@migration-script-runner/core'], '^1.0.0');
     assert.equal(Object.hasOwn(packageJson.dependencies, 'firebase-admin'), false);
@@ -36,7 +41,7 @@ test('runtime and database dependencies match the support decisions', () => {
     assert.deepEqual(packageLock.packages[''].dependencies, packageJson.dependencies);
 });
 
-test('public package entry resolves to built JavaScript and declarations', () => {
+test('package currently has no runtime adapter implementation', () => {
     const entry = packageJson.exports['.'];
     assert.equal(packageJson.main, entry.require);
     assert.equal(packageJson.types, entry.types);
@@ -46,5 +51,5 @@ test('public package entry resolves to built JavaScript and declarations', () =>
     assert.equal(existsSync(resolve(repositoryRoot, entry.types)), true);
 
     const require = createRequire(import.meta.url);
-    assert.doesNotThrow(() => require(packageJson.name));
+    assert.deepEqual(Object.keys(require(packageJson.name)), []);
 });

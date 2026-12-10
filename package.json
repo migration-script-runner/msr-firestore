@@ -1,6 +1,7 @@
 {
   "name": "@migration-script-runner/firestore",
   "version": "1.0.0",
+  "type": "commonjs",
   "description": "Cloud Firestore adapter for Migration Script Runner",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -12,13 +13,13 @@
     },
     "./package.json": "./package.json"
   },
-  "files": [
-    "dist"
-  ],
+  "files": ["dist", "LICENSE", "README.md"],
   "scripts": {
-    "build": "tsc --project tsconfig.json",
-    "lint": "eslint src test eslint.config.mjs",
-    "test": "npm run build && node --test"
+    "clean": "rimraf ./dist",
+    "build": "npm run clean && tsc --project tsconfig.json",
+    "lint": "eslint src test type-tests eslint.config.mjs",
+    "test:types": "tsc --noEmit --project tsconfig.type-tests.json",
+    "test": "npm run lint && npm run build && npm run test:types && node --test"
   },
   "keywords": [
     "migration",
@@ -39,6 +40,7 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.5",
     "eslint": "^10.15.0",
+    "rimraf": "^6.1.4",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0"
   },
