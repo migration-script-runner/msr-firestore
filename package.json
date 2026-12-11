@@ -17,9 +17,10 @@
   "scripts": {
     "clean": "rimraf ./dist",
     "build": "npm run clean && tsc --project tsconfig.json",
-    "lint": "eslint src test type-tests eslint.config.mjs",
+    "lint": "eslint src test type-tests scripts eslint.config.mjs",
     "test:types": "tsc --noEmit --project tsconfig.type-tests.json",
-    "test": "npm run lint && npm run build && npm run test:types && node --test"
+    "test": "npm run lint && npm run build && npm run test:types && node --test",
+    "test:integration": "node scripts/run-firestore-integration.mjs"
   },
   "keywords": [
     "migration",
@@ -40,6 +41,7 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.5",
     "eslint": "^10.15.0",
+    "firebase-tools": "15.38.1",
     "rimraf": "^6.1.4",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0"

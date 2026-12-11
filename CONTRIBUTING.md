@@ -4,16 +4,19 @@ Thank you for considering a contribution. Project work is coordinated through th
 
 ## Development setup
 
-Use Node.js 22 locally with `.nvmrc`. The package supports Node.js 22, 24, and 26 and requires `npm ci` to install the locked dependencies.
+Use Node.js 22 locally with `.nvmrc`. The package supports Node.js 22, 24, and 26 and requires `npm ci` to install the locked dependencies. The integration-test environment also requires Java 21 or later; it runs the locked Firebase CLI 15.38.1 and Cloud Firestore Emulator 1.22.0.
 
 ```bash
 npm ci
 npm test
+npm run test:integration
 ```
 
-`npm test` runs lint, a clean TypeScript build, the compile-time public type check, and the current package/toolchain tests. You can also run `npm run clean`, `npm run build`, and `npm run lint` separately.
+`npm test` runs lint, a clean TypeScript build, the compile-time public type check, and the package/toolchain tests. `npm run test:integration` starts the pinned Cloud Firestore Emulator locally, runs its smoke test, and stops the emulator when the command exits. The emulator is configured for Cloud Firestore only on `127.0.0.1:8080` with the demo project ID `demo-msr-firestore-integration`; the test fails before creating a client if the SDK endpoint differs. The harness removes Google credential/project environment variables and uses a temporary Cloud SDK config directory, so it does not use production credentials. It does not require Firebase login or a Google Cloud project. `firestore.rules` denies client reads and writes; the smoke test uses the privileged server SDK and does not test Firestore Security Rules. You can also run `npm run clean`, `npm run build`, and `npm run lint` separately.
 
-The repository does not yet have a Cloud Firestore integration-test environment, a separate integration-test command, a documentation site/build, or CI workflows. Do not run tests against production Firestore or use production credentials for development. Isolated integration-test setup is tracked in issue [#5](https://github.com/migration-script-runner/msr-firestore/issues/5).
+The smoke test creates a unique fixture document, verifies that it can be read back, and deletes it in teardown. The emulator is in memory and clears its data when it stops. This verifies connectivity and basic document operations only; it does not test MSR migration behavior, real IAM, production concurrency, indexes, or every Firestore limit. See the [support matrix](SUPPORT-MATRIX.md) for those emulator limits. The repository does not yet have a documentation site/build or CI workflows; CI setup is tracked in issue [#6](https://github.com/migration-script-runner/msr-firestore/issues/6).
+
+See Google's [Cloud Firestore Emulator guide](https://docs.cloud.google.com/firestore/native/docs/emulator) and Firebase's [Local Emulator Suite configuration guide](https://firebase.google.com/docs/emulator-suite/install_and_configure) and [CLI release notes](https://firebase.google.com/support/release-notes/cli) for upstream behavior and version changes.
 
 ## Code and tests
 
