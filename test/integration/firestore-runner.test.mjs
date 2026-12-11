@@ -60,10 +60,16 @@ exports.default = class InitialFixture {
 
   const runner = await createRunner(folder, historyCollection);
   t.after(async () => {
-    await clearCollection(runner.getDatabase(), historyCollection);
-    await clearCollection(runner.getDatabase(), dataCollection);
-    await runner.close();
-    await rm(folder, {recursive: true, force: true});
+    try {
+      await clearCollection(runner.getDatabase(), historyCollection);
+      await clearCollection(runner.getDatabase(), dataCollection);
+    } finally {
+      try {
+        await runner.close();
+      } finally {
+        await rm(folder, {recursive: true, force: true});
+      }
+    }
   });
 
   const first = await runner.up();
@@ -72,16 +78,26 @@ exports.default = class InitialFixture {
   const history = await runner.getDatabase().collection(historyCollection).get();
   assert.equal(history.size, 1);
   assert.equal(history.docs[0].data().timestamp, 202612110001);
+  assert.equal(history.docs[0].id, '202612110001');
   assert.equal(history.docs[0].data().name, 'V202612110001_create_fixture.js');
   assert.equal(typeof history.docs[0].data().username, 'string');
   assert.equal(typeof history.docs[0].data().startedAt, 'number');
   assert.equal(typeof history.docs[0].data().finishedAt, 'number');
   assert.equal(history.docs[0].data().result, 'fixture created');
+  assert.deepEqual(
+    (await runner.getDatabase().collection(dataCollection).doc('one').get()).data(),
+    {created: true}
+  );
 
   const second = await runner.up();
   assert.equal(second.success, true);
   assert.equal(second.executed.length, 0);
-  assert.equal((await runner.getDatabase().collection(dataCollection).get()).size, 1);
+  const unchangedData = await runner.getDatabase().collection(dataCollection).get();
+  const unchangedHistory = await runner.getDatabase().collection(historyCollection).get();
+  assert.equal(unchangedData.size, 1);
+  assert.deepEqual(unchangedData.docs[0].data(), {created: true});
+  assert.equal(unchangedHistory.size, 1);
+  assert.deepEqual(unchangedHistory.docs[0].data(), history.docs[0].data());
 });
 
 test('failed migration keeps partial data and does not write a success history record', {
@@ -104,10 +120,16 @@ exports.default = class PartialFailure {
 
   const runner = await createRunner(folder, historyCollection);
   t.after(async () => {
-    await clearCollection(runner.getDatabase(), historyCollection);
-    await clearCollection(runner.getDatabase(), dataCollection);
-    await runner.close();
-    await rm(folder, {recursive: true, force: true});
+    try {
+      await clearCollection(runner.getDatabase(), historyCollection);
+      await clearCollection(runner.getDatabase(), dataCollection);
+    } finally {
+      try {
+        await runner.close();
+      } finally {
+        await rm(folder, {recursive: true, force: true});
+      }
+    }
   });
 
   const result = await runner.up();

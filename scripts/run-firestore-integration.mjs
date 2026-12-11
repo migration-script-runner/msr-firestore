@@ -43,7 +43,7 @@ try {
     projectId,
     '--config',
     resolve(repositoryRoot, 'firebase.json'),
-    `node --test "${resolve(repositoryRoot, 'test/integration/firestore-emulator.test.mjs')}" "${resolve(repositoryRoot, 'test/integration/firestore-runner.test.mjs')}"`,
+    `node --test "${resolve(repositoryRoot, 'test/integration/firestore-emulator.test.mjs')}" "${resolve(repositoryRoot, 'test/integration/firestore-runner.test.mjs')}" "${resolve(repositoryRoot, 'test/integration/firestore-cli.test.mjs')}"`,
   ], {
     cwd: isolatedCloudSdkConfig,
     env: environment,

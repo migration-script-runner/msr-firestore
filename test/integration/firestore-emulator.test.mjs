@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {Firestore} from '@google-cloud/firestore';
 import process from 'node:process';
 import {test} from 'node:test';
+import {FirestoreDB} from '../../dist/index.js';
 
 const projectId = 'demo-msr-firestore-integration';
 const emulatorHost = '127.0.0.1:8080';
@@ -28,11 +29,13 @@ test('connects to the demo Firestore emulator and cleans up its unique fixture',
   assert.equal(process.env.FIREBASE_TOKEN, undefined);
   assert.match(process.env.CLOUDSDK_CONFIG ?? '', /msr-firestore-emulator-/);
 
-  const firestore = new Firestore({projectId});
-  t.after(() => firestore.terminate());
+  const db = new FirestoreDB(new Firestore({projectId}));
+  t.after(() => db.close());
+
+  assert.equal(await db.checkConnection(), true);
 
   const fixtureId = randomUUID();
-  const fixture = firestore.collection('_msr_integration_smoke').doc(fixtureId);
+  const fixture = db.collection('_msr_integration_smoke').doc(fixtureId);
   const data = {fixtureId, projectId, purpose: 'local-emulator-smoke-test'};
 
   try {
