@@ -83,6 +83,22 @@ test('strict coverage gate is local and covers executable adapter output', () =>
     assert.doesNotMatch(workflow, /test:coverage:strict/);
 });
 
+test('Coveralls reports the supported LCOV output without a CI coverage threshold', () => {
+    const workflow = readFileSync(resolve(repositoryRoot, '.github/workflows/test.yml'), 'utf8');
+    const readme = readFileSync(resolve(repositoryRoot, 'README.md'), 'utf8');
+
+    assert.match(workflow, /if: matrix\.node-version == '22'[\s\S]*?run: npm run test:coverage/);
+    assert.match(workflow, /uses: actions\/upload-artifact@v7/);
+    assert.match(workflow, /uses: coverallsapp\/github-action@v2/);
+    assert.match(workflow, /github-token: \$\{\{ secrets\.GITHUB_TOKEN \}\}/);
+    assert.match(workflow, /file: reports\/coverage\/lcov\.info/);
+    assert.match(workflow, /fail-on-error: false/);
+    assert.match(workflow, /continue-on-error: true/);
+    assert.doesNotMatch(workflow, /COVERALLS_REPO_TOKEN/);
+    assert.match(readme, /coveralls\.io\/repos\/github\/migration-script-runner\/msr-firestore\/badge\.svg\?branch=main/);
+    assert.match(readme, /coveralls\.io\/github\/migration-script-runner\/msr-firestore\?branch=main/);
+});
+
 test('package exports its compiled Firestore adapter API', () => {
     const entry = packageJson.exports['.'];
     assert.equal(packageJson.main, entry.require);

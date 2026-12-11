@@ -41,3 +41,27 @@ jobs:
 
       - name: Run build, lint, type, unit, and Firestore Emulator integration tests
         run: npm test
+
+      - name: Generate LCOV coverage report for Coveralls
+        if: matrix.node-version == '22'
+        run: npm run test:coverage
+
+      - name: Retain coverage report
+        if: always() && matrix.node-version == '22'
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report-node-22
+          path: reports/coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+        continue-on-error: true
+
+      - name: Upload coverage to Coveralls
+        if: matrix.node-version == '22'
+        uses: coverallsapp/github-action@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          file: reports/coverage/lcov.info
+          format: lcov
+          fail-on-error: false
+        continue-on-error: true

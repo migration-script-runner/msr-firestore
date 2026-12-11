@@ -2,6 +2,8 @@
 
 Cloud Firestore adapter for Migration Script Runner (MSR), backed by the Google Cloud Firestore server SDK.
 
+[![Coverage Status](https://coveralls.io/repos/github/migration-script-runner/msr-firestore/badge.svg?branch=main)](https://coveralls.io/github/migration-script-runner/msr-firestore?branch=main)
+
 [💻 GitHub](https://github.com/migration-script-runner/msr-firestore)
 
 # Quick start
