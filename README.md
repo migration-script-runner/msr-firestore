@@ -52,7 +52,7 @@ Migration history is stored in the `msr_migrations` collection by default, with 
 
 ## Development
 
-Use `.nvmrc` for local Node.js 22; supported LTS lines are 22, 24, and 26. Install dependencies with `npm ci`, then run `npm test` and `npm run test:integration`. The test command includes lint, a clean TypeScript build, compile-time API checks, and package tests. The integration command runs the adapter against the isolated local Cloud Firestore Emulator; it removes credential and project environment variables and fails unless the local demo emulator endpoint is configured. Emulator results do not validate real IAM or production concurrency, indexes, or every Firestore limit.
+Use `.nvmrc` for local Node.js 22; supported LTS lines are 22, 24, and 26. Install dependencies with `npm ci`, then run `npm test` and `npm run test:integration`. The test command includes lint, a clean TypeScript build, compile-time API checks, and package tests. The integration command runs the adapter against the isolated local Cloud Firestore Emulator; it removes credential and project environment variables and fails unless the local demo emulator endpoint is configured. Run `npm run test:coverage` for a combined unit and emulator coverage report. The pre-commit hook runs the stricter local coverage gate; GitHub Actions does not require its thresholds. Emulator results do not validate real IAM or production concurrency, indexes, or every Firestore limit.
 
 ## Project policies
 

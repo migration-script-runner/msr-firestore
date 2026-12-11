@@ -12,8 +12,12 @@ export class FirestoreMigrationRecords implements IMigrationScript<IFirestoreDB>
      * Creates a history repository for a Firestore collection.
      *
      * @param collection - Collection used for MSR migration records.
+     * @param currentUsername - Host username provider used when migration metadata has no username.
      */
-    constructor(private readonly collection: CollectionReference) {}
+    constructor(
+        private readonly collection: CollectionReference,
+        private readonly currentUsername: () => string = () => userInfo().username,
+    ) {}
 
     /**
      * Loads recorded migrations in ascending numeric timestamp order.
@@ -45,7 +49,7 @@ export class FirestoreMigrationRecords implements IMigrationScript<IFirestoreDB>
         const record: HistoryRecord = {
             timestamp: details.timestamp,
             name: details.name,
-            username: details.username || userInfo().username || 'unknown',
+            username: details.username || this.currentUsername() || 'unknown',
             startedAt: details.startedAt,
             finishedAt: details.finishedAt,
         };

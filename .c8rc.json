@@ -1,0 +1,15 @@
+{
+  "all": true,
+  "include": [
+    "dist/**/*.js"
+  ],
+  "exclude": [
+    "dist/interface/**/*.js"
+  ],
+  "exclude-after-remap": false,
+  "reporter": [
+    "text",
+    "lcov"
+  ],
+  "reports-dir": "reports/coverage"
+}
