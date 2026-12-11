@@ -15,6 +15,7 @@ Before implementing Core integration, inspect the current MSR Core interfaces an
 - `package.json` and `package-lock.json`: npm package metadata, dependencies, supported scripts, and coverage commands.
 - `firebase.json` and `firestore.rules`: local Cloud Firestore Emulator configuration and deny-all client rules used by the integration harness; no Realtime Database emulator is configured.
 - `scripts/run-firestore-integration.mjs`: starts the pinned local emulator with a demo project and removes credential-bearing environment variables before invoking tests.
+- `scripts/firestore-cli-entry.mjs`: test-only Core CLI composition that refuses to run outside the demo Firestore Emulator environment.
 - `test/integration/`: isolated emulator smoke and MSR migration tests; the harness must remain unable to reach production projects or use production credentials.
 - `tsconfig.json` and `eslint.config.mjs`: TypeScript build and lint configuration.
 - `tsconfig.type-tests.json`: compile-time checks for the public adapter API and Core options type.
