@@ -1,2 +1,2 @@
-# CI runs the standard checks without enforcing this local coverage target.
-npm run lint && npm run test:types && npm run test:coverage:strict
+# Enforce type safety, lint, repository script tests, both Mocha suites, and strict local coverage.
+npm run typecheck && npm run build && npm run lint && npm run test:scripts && npm run test:coverage:strict

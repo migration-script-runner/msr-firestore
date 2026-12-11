@@ -12,6 +12,7 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 const firebasePackageMain = require.resolve('firebase-tools');
 const firebaseCli = resolve(dirname(firebasePackageMain), 'bin/firebase.js');
+const mochaCli = require.resolve('mocha/bin/mocha.js');
 const isolatedCloudSdkConfig = mkdtempSync(join(tmpdir(), 'msr-firestore-emulator-'));
 const environment = {
   ...process.env,
@@ -34,6 +35,7 @@ for (const variable of [
 
 let result;
 try {
+  const mochaCommand = `${JSON.stringify(process.execPath)} ${JSON.stringify(mochaCli)} --config ${JSON.stringify(resolve(repositoryRoot, '.mocharc.integration.json'))}`;
   result = spawnSync(process.execPath, [
     firebaseCli,
     'emulators:exec',
@@ -43,9 +45,9 @@ try {
     projectId,
     '--config',
     resolve(repositoryRoot, 'firebase.json'),
-    `node --test "${resolve(repositoryRoot, 'test/integration/firestore-emulator.test.mjs')}" "${resolve(repositoryRoot, 'test/integration/firestore-runner.test.mjs')}" "${resolve(repositoryRoot, 'test/integration/firestore-cli.test.mjs')}"`,
+    mochaCommand,
   ], {
-    cwd: isolatedCloudSdkConfig,
+    cwd: repositoryRoot,
     env: environment,
     stdio: 'inherit',
   });

@@ -1,0 +1,8 @@
+{
+  "extension": ["ts"],
+  "spec": ["test/unit/**/*.test.ts"],
+  "require": ["ts-node/register/transpile-only", "test/setup.ts"],
+  "timeout": 10000,
+  "color": true,
+  "exit": true
+}

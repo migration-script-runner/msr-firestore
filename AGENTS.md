@@ -21,8 +21,9 @@ Before implementing Core integration, inspect the current MSR Core interfaces an
 - `tsconfig.type-tests.json`: compile-time checks for the public adapter API and Core options type.
 - `src/index.ts`: public Firestore config, database, runner, and options exports.
 - `src/service/`: Firestore connection, migration history, schema version, and handler implementations.
-- `test/firestore-adapter.test.mjs`, `test/toolchain.test.mjs`, and `type-tests/`: unit and compile-time checks; `test/integration/` covers emulator-backed migrations.
-- `.c8rc.json` and `.husky/pre-commit`: runtime coverage configuration and the local pre-commit quality gate; type-only interfaces are excluded from runtime coverage.
+- `test/unit/` and `test/integration/`: TypeScript Mocha/Chai unit and isolated Cloud Firestore Emulator suites; `test/scripts/` keeps small repository-script checks on Node's built-in test runner.
+- `.mocharc.json`, `.mocharc.integration.json`, `.nycrc`, and `.husky/pre-commit`: separate TypeScript Mocha suites, nyc LCOV coverage configuration, and the local strict quality gate; type-only interfaces are excluded from runtime coverage.
+- `tsconfig.tests.json` and `tsconfig.type-tests.json`: type checking for TypeScript tests and the public API compile-time tests.
 - `.gitignore` and `.npmrc`: generated-file exclusions and lockfile format.
 - `.nvmrc`: local Node.js 22 development line; supported LTS lines are recorded in `package.json` and `README.md`.
 - `.agents/skills/`: agent procedures copied from another MSR repository; check their scope before applying them here.
