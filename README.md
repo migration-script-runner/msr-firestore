@@ -10,7 +10,7 @@ MSR Firestore aims to provide an MSR adapter for migration workflows targeting C
 
 ## Development status
 
-This repository currently provides an npm package/toolchain and the generic `FirestoreRunnerOptions` type alias to MSR Core's runner options. It is not yet a functional Firestore adapter: connection, migration, and runtime APIs remain planned for issue #7. No documentation site or CI workflows are present yet.
+This repository currently provides an npm package/toolchain and the generic `FirestoreRunnerOptions` type alias to MSR Core's runner options. It is not yet a functional Firestore adapter: connection, migration, and runtime APIs remain planned for issue #7. GitHub Actions checks the package/toolchain on Node.js 22, 24, and 26 using the isolated Cloud Firestore Emulator; a documentation site/build remains planned for issue #10.
 
 ## Development
 
