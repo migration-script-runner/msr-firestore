@@ -1,20 +1,58 @@
 # MSR: Firestore
 
-A planned Cloud Firestore adapter for Migration Script Runner (MSR).
+Cloud Firestore adapter for Migration Script Runner (MSR), backed by the Google Cloud Firestore server SDK.
 
 [💻 GitHub](https://github.com/migration-script-runner/msr-firestore)
 
-## Project goal
+# Quick start
 
-MSR Firestore aims to provide an MSR adapter for migration workflows targeting Cloud Firestore. This describes the project’s goal; it does not imply that these capabilities are implemented yet.
+Create a `migrations` directory and add a CommonJS migration such as `V202612110001_create_profile.js`. The export shape below matches the default-export form produced by the TypeScript CommonJS compiler and consumed by Core's migration loader:
 
-## Development status
+```js
+Object.defineProperty(exports, '__esModule', {value: true});
+exports.default = class CreateProfile {
+  async up(db) {
+    await db.collection('profiles').doc('schema-version').create({version: 1});
+    return 'Created the profile schema marker';
+  }
+};
+```
 
-This repository currently provides an npm package/toolchain and the generic `FirestoreRunnerOptions` type alias to MSR Core's runner options. It is not yet a functional Firestore adapter: connection, migration, and runtime APIs remain planned for issue #7. GitHub Actions checks the package/toolchain on Node.js 22, 24, and 26 using the isolated Cloud Firestore Emulator; a documentation site/build remains planned for issue #10.
+Then run the adapter from your application:
+
+```js
+const {FirestoreConfig, FirestoreRunner} = require('@migration-script-runner/firestore');
+
+async function migrate() {
+  const config = new FirestoreConfig();
+  config.projectId = process.env.GOOGLE_CLOUD_PROJECT;
+  config.folder = './migrations';
+
+  const runner = await FirestoreRunner.getInstance({config});
+  try {
+    const result = await runner.up();
+    if (!result.success) throw new Error('Firestore migrations failed');
+  } finally {
+    await runner.close();
+  }
+}
+
+migrate();
+```
+
+The server SDK uses [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials). Configure an appropriate Google Cloud identity before connecting to a real project.
+
+## Current scope and limits
+
+The package exposes `FirestoreConfig`, `FirestoreDB`, `IFirestoreDB`, `FirestoreRunner`, and `FirestoreRunnerOptions` for a library-based migration path. The support matrix does not select a CLI, so the package does not expose `createCLI()` or a command-line interface.
+
+The v1.0.0 support boundary requires deployments to run one migration runner at a time. A whole migration is not atomic: if a migration fails after writing documents, those effects can remain while its success record is absent. Design migrations so operators can safely reconcile or rerun them. Firestore callback transactions are available explicitly through `db.runTransaction`; Firestore may replay the callback, so keep external side effects outside it. Core-managed transaction modes, adapter-managed backup/restore, and distributed locking are not provided. The adapter validates configuration before creating a client and requires Core transaction mode `NONE`, backup mode `MANUAL`, rollback strategy `NONE`, and disabled locking.
+
+Migration history is stored in the `msr_migrations` collection by default, with each Core timestamp as the document ID and a numeric timestamp field for oldest-first ordering. Set `config.tableName` to choose another single-level collection name.
 
 ## Development
 
-Use `.nvmrc` for the local Node.js 22 line; supported LTS lines are 22, 24, and 26. Install dependencies with `npm ci`, then run `npm run clean`, `npm run build`, `npm run lint`, `npm test`, or `npm run test:integration`. The integration command runs a connection and document lifecycle smoke test against an isolated local Cloud Firestore Emulator; it does not test adapter migration behavior.
+Use `.nvmrc` for local Node.js 22; supported LTS lines are 22, 24, and 26. Install dependencies with `npm ci`, then run `npm test` and `npm run test:integration`. The test command includes lint, a clean TypeScript build, compile-time API checks, and package tests. The integration command runs the adapter against the isolated local Cloud Firestore Emulator; it removes credential and project environment variables and fails unless the local demo emulator endpoint is configured. Emulator results do not validate real IAM or production concurrency, indexes, or every Firestore limit.
 
 ## Project policies
 
