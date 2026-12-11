@@ -36,7 +36,7 @@ export class FirestoreHandler implements IDatabaseMigrationHandler<IFirestoreDB>
      * @returns The display name used by Core.
      */
     getName(): string {
-        return 'Cloud Firestore Handler';
+        return 'MSR Firestore Runner';
     }
 
     /**

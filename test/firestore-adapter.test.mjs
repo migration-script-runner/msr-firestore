@@ -45,6 +45,15 @@ test('FirestoreHandler rejects enabled locking before creating a handler', async
   );
 });
 
+test('FirestoreHandler uses the shared MSR Firestore runner name', async () => {
+  const handler = await FirestoreHandler.getInstance(new FirestoreConfig());
+  try {
+    assert.equal(handler.getName(), 'MSR Firestore Runner');
+  } finally {
+    await handler.db.close();
+  }
+});
+
 test('FirestoreDB reports connection failures without throwing', async () => {
   class FailingFirestore extends Firestore {
     async listCollections() {
