@@ -12,7 +12,7 @@ Before implementing Core integration, inspect the current MSR Core interfaces an
 
 - `README.md`: project purpose, current development status, and license link.
 - `LICENSE`: the repository's license terms.
-- `package.json` and `package-lock.json`: npm package metadata, dependencies, and supported scripts.
+- `package.json` and `package-lock.json`: npm package metadata, dependencies, supported scripts, and coverage commands.
 - `firebase.json` and `firestore.rules`: local Cloud Firestore Emulator configuration and deny-all client rules used by the integration harness; no Realtime Database emulator is configured.
 - `scripts/run-firestore-integration.mjs`: starts the pinned local emulator with a demo project and removes credential-bearing environment variables before invoking tests.
 - `test/integration/`: isolated emulator smoke and MSR migration tests; the harness must remain unable to reach production projects or use production credentials.
@@ -21,6 +21,7 @@ Before implementing Core integration, inspect the current MSR Core interfaces an
 - `src/index.ts`: public Firestore config, database, runner, and options exports.
 - `src/service/`: Firestore connection, migration history, schema version, and handler implementations.
 - `test/firestore-adapter.test.mjs`, `test/toolchain.test.mjs`, and `type-tests/`: unit and compile-time checks; `test/integration/` covers emulator-backed migrations.
+- `.c8rc.json` and `.husky/pre-commit`: runtime coverage configuration and the local pre-commit quality gate; type-only interfaces are excluded from runtime coverage.
 - `.gitignore` and `.npmrc`: generated-file exclusions and lockfile format.
 - `.nvmrc`: local Node.js 22 development line; supported LTS lines are recorded in `package.json` and `README.md`.
 - `.agents/skills/`: agent procedures copied from another MSR repository; check their scope before applying them here.

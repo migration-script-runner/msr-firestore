@@ -1,0 +1,2 @@
+# CI runs the standard checks without enforcing this local coverage target.
+npm run lint && npm run test:types && npm run test:coverage:strict

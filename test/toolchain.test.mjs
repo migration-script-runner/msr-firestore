@@ -12,6 +12,9 @@ const packageJson = JSON.parse(
 const packageLock = JSON.parse(
     readFileSync(resolve(repositoryRoot, 'package-lock.json'), 'utf8')
 );
+const coverageConfig = JSON.parse(
+    readFileSync(resolve(repositoryRoot, '.c8rc.json'), 'utf8')
+);
 
 test('package identity and repository metadata agree', () => {
     assert.equal(packageJson.name, '@migration-script-runner/firestore');
@@ -40,6 +43,25 @@ test('runtime and database dependencies match the support decisions', () => {
     assert.equal(packageLock.packages[''].version, packageJson.version);
     assert.equal(packageLock.packages[''].engines.node, packageJson.engines.node);
     assert.deepEqual(packageLock.packages[''].dependencies, packageJson.dependencies);
+    assert.equal(packageJson.devDependencies.c8, '12.0.0');
+    assert.equal(packageJson.devDependencies.husky, '9.1.7');
+    assert.equal(packageLock.packages[''].devDependencies.c8, packageJson.devDependencies.c8);
+    assert.equal(packageLock.packages[''].devDependencies.husky, packageJson.devDependencies.husky);
+});
+
+test('strict coverage gate is local and covers executable adapter output', () => {
+    const preCommit = readFileSync(resolve(repositoryRoot, '.husky/pre-commit'), 'utf8');
+    const workflow = readFileSync(resolve(repositoryRoot, '.github/workflows/test.yml'), 'utf8');
+
+    assert.equal(packageJson.scripts.prepare, 'husky');
+    assert.match(preCommit, /npm run test:coverage:strict/);
+    assert.match(packageJson.scripts['test:coverage:strict'], /--lines 100 --functions 100 --branches 100 --statements 100/);
+    assert.match(packageJson.scripts['test:coverage:unit'], /c8 node --test/);
+    assert.match(packageJson.scripts['test:coverage:integration'], /run-firestore-integration\.mjs/);
+    assert.deepEqual(coverageConfig.include, ['dist/**/*.js']);
+    assert.ok(coverageConfig.exclude.includes('dist/interface/**/*.js'));
+    assert.equal(coverageConfig['exclude-after-remap'], false);
+    assert.doesNotMatch(workflow, /test:coverage:strict/);
 });
 
 test('package exports its compiled Firestore adapter API', () => {
