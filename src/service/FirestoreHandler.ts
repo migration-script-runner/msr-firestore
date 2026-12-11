@@ -1,8 +1,8 @@
-import { TransactionMode } from '@migration-script-runner/core';
 import type { IDatabaseMigrationHandler } from '@migration-script-runner/core';
 import { Firestore } from '@google-cloud/firestore';
 import { version } from '../../package.json';
 import type { IFirestoreDB } from '../interface/IFirestoreDB';
+import { assertSupportedFirestoreConfig } from '../model/FirestoreConfig';
 import type { FirestoreConfig } from '../model/FirestoreConfig';
 import { FirestoreDB } from './FirestoreDB';
 import { FirestoreSchemaVersion } from './FirestoreSchemaVersion';
@@ -13,9 +13,6 @@ export class FirestoreHandler implements IDatabaseMigrationHandler<IFirestoreDB>
     readonly schemaVersion: FirestoreSchemaVersion;
 
     private constructor(readonly cfg: FirestoreConfig, firestore: Firestore) {
-        if (cfg.transaction.mode !== TransactionMode.NONE) {
-            throw new TypeError('Firestore adapter requires transaction.mode NONE; use explicit Firestore callback transactions when needed.');
-        }
         this.db = new FirestoreDB(firestore);
         this.schemaVersion = new FirestoreSchemaVersion(this.db, cfg.tableName);
     }
@@ -25,12 +22,10 @@ export class FirestoreHandler implements IDatabaseMigrationHandler<IFirestoreDB>
      *
      * @param cfg - Adapter configuration resolved by Core.
      * @returns A handler with the Firestore client and migration-history services.
-     * @throws {TypeError} If Core-managed transaction modes are requested.
+     * @throws {TypeError} If an unsupported Core transaction, backup, rollback, or locking mode is requested.
      */
     static async getInstance(cfg: FirestoreConfig): Promise<FirestoreHandler> {
-        if (cfg.transaction.mode !== TransactionMode.NONE) {
-            throw new TypeError('Firestore adapter requires transaction.mode NONE; use explicit Firestore callback transactions when needed.');
-        }
+        assertSupportedFirestoreConfig(cfg);
         const firestore = new Firestore({projectId: cfg.projectId});
         return new FirestoreHandler(cfg, firestore);
     }

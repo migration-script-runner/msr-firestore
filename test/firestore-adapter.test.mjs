@@ -1,16 +1,48 @@
 import assert from 'node:assert/strict';
 import {Firestore} from '@google-cloud/firestore';
-import {TransactionMode, RollbackStrategy} from '@migration-script-runner/core';
+import {BackupMode, TransactionMode, RollbackStrategy} from '@migration-script-runner/core';
 import {test} from 'node:test';
 import {FirestoreConfig, FirestoreDB} from '../dist/index.js';
+import {FirestoreHandler} from '../dist/service/FirestoreHandler.js';
 import {FirestoreMigrationRecords} from '../dist/service/FirestoreMigrationRecords.js';
 import {FirestoreSchemaVersion} from '../dist/service/FirestoreSchemaVersion.js';
 
-test('FirestoreConfig defaults to explicit transactions and no automatic rollback', () => {
+test('FirestoreConfig defaults to supported Core transaction, backup, rollback, and locking modes', () => {
   const config = new FirestoreConfig();
   assert.equal(config.tableName, 'msr_migrations');
   assert.equal(config.transaction.mode, TransactionMode.NONE);
+  assert.equal(config.backupMode, BackupMode.MANUAL);
   assert.equal(config.rollbackStrategy, RollbackStrategy.NONE);
+  assert.equal(config.locking.enabled, false);
+});
+
+test('FirestoreHandler rejects unsupported backup and rollback modes before creating a handler', async (t) => {
+  const unsupportedConfigs = [
+    {name: 'Core-managed transaction mode', configure: (config) => { config.transaction.mode = TransactionMode.PER_MIGRATION; }},
+    {name: 'full backup mode', configure: (config) => { config.backupMode = BackupMode.FULL; }},
+    {name: 'backup rollback strategy', configure: (config) => { config.rollbackStrategy = RollbackStrategy.BACKUP; }},
+  ];
+
+  for (const scenario of unsupportedConfigs) {
+    await t.test(scenario.name, async () => {
+      const config = new FirestoreConfig();
+      scenario.configure(config);
+      await assert.rejects(
+        FirestoreHandler.getInstance(config),
+        {name: 'TypeError', message: 'Firestore adapter requires transaction.mode NONE, backupMode MANUAL, rollbackStrategy NONE, and locking disabled.'}
+      );
+    });
+  }
+});
+
+test('FirestoreHandler rejects enabled locking before creating a handler', async () => {
+  const config = new FirestoreConfig();
+  config.locking.enabled = true;
+
+  await assert.rejects(
+    FirestoreHandler.getInstance(config),
+    {name: 'TypeError', message: 'Firestore adapter requires transaction.mode NONE, backupMode MANUAL, rollbackStrategy NONE, and locking disabled.'}
+  );
 });
 
 test('FirestoreDB reports connection failures without throwing', async () => {
