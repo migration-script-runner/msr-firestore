@@ -1,0 +1,23 @@
+name: Pull request title
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  title:
+    name: Validate pull request title
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate issue-linked title format
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const title = context.payload.pull_request.title;
+            if (!/^#[1-9]\d*: .+\S$/.test(title)) {
+              core.setFailed(`PR title must use "#<issue number>: <imperative title>"; received: ${title}`);
+            }

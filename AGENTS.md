@@ -23,6 +23,7 @@ Before implementing Core integration, inspect the current MSR Core interfaces an
 - `.gitignore` and `.npmrc`: generated-file exclusions and lockfile format.
 - `.nvmrc`: local Node.js 22 development line; supported LTS lines are recorded in `package.json` and `README.md`.
 - `.agents/skills/`: agent procedures copied from another MSR repository; check their scope before applying them here.
+- `.github/workflows/`: GitHub Actions for Node.js/Firestore Emulator tests, production dependency audit, pull request title validation, and tag-triggered npm publishing; documentation-site CI is deferred until the docs site exists.
 
 Re-check the repository before referring to files that are not listed here. Add paths to this map only when those files exist.
 
