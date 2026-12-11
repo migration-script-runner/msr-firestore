@@ -42,7 +42,7 @@ test('runtime and database dependencies match the support decisions', () => {
     assert.deepEqual(packageLock.packages[''].dependencies, packageJson.dependencies);
 });
 
-test('package currently has no runtime adapter implementation', () => {
+test('package exports its compiled Firestore adapter API', () => {
     const entry = packageJson.exports['.'];
     assert.equal(packageJson.main, entry.require);
     assert.equal(packageJson.types, entry.types);
@@ -52,5 +52,13 @@ test('package currently has no runtime adapter implementation', () => {
     assert.equal(existsSync(resolve(repositoryRoot, entry.types)), true);
 
     const require = createRequire(import.meta.url);
-    assert.deepEqual(Object.keys(require(packageJson.name)), []);
+    const adapter = require(packageJson.name);
+    assert.deepEqual(Object.keys(adapter).sort(), [
+        'FirestoreConfig',
+        'FirestoreDB',
+        'FirestoreRunner',
+    ]);
+    assert.equal(typeof adapter.FirestoreConfig, 'function');
+    assert.equal(typeof adapter.FirestoreDB, 'function');
+    assert.equal(typeof adapter.FirestoreRunner, 'function');
 });
