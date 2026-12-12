@@ -50,7 +50,7 @@ The package exposes `FirestoreConfig`, `FirestoreDB`, `IFirestoreDB`, `Firestore
 
 The v1.0.0 support boundary requires deployments to run one migration runner at a time. A whole migration is not atomic: if a migration fails after writing documents, those effects can remain while its success record is absent. Design migrations so operators can safely reconcile or rerun them. Firestore callback transactions are available explicitly through `db.runTransaction`; Firestore may replay the callback, so keep external side effects outside it. Core-managed transaction modes, adapter-managed backup/restore, and distributed locking are not provided. The adapter validates configuration before creating a client and requires Core transaction mode `NONE`, backup mode `MANUAL`, rollback strategy `NONE`, and disabled locking.
 
-Migration history is stored in the `msr_migrations` collection by default, with each Core timestamp as the document ID and a numeric timestamp field for oldest-first ordering. Set `config.tableName` to choose another single-level collection name.
+Migration history is stored in the `msr_migrations` collection by default, with each Core timestamp as the document ID and a numeric timestamp field for oldest-first ordering. Every history document is validated when the records are loaded; a malformed record, including one missing its timestamp, stops the migration run rather than being treated as not yet executed. Set `config.tableName` to choose another single-level collection name.
 
 ## Development
 

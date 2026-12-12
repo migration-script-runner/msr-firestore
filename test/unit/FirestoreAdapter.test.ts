@@ -165,15 +165,8 @@ describe('FirestoreMigrationRecords', () => {
           delete: async () => { createdId = id; },
         };
       },
-      orderBy(field: string, direction: 'asc' | 'desc') {
-        expect(field).to.equal('timestamp');
-        expect(direction).to.equal('asc');
-        return {
-          get: async () => ({docs: [...records]
-            .sort((left, right) => left.timestamp - right.timestamp)
-            .map((value) => ({id: String(value.timestamp), data: () => value}))}),
-        };
-      },
+      get: async () => ({docs: [...records]
+        .map((value) => ({id: String(value.timestamp), data: () => value}))}),
     };
     const service = new FirestoreMigrationRecords(collection);
 
@@ -203,7 +196,7 @@ describe('FirestoreMigrationRecords', () => {
           delete: async () => undefined,
         };
       },
-      orderBy: () => ({get: async () => ({docs: []})}),
+      get: async () => ({docs: []}),
     };
     const fallbackService = new FirestoreMigrationRecords(fallbackCollection, () => '');
     await fallbackService.save({timestamp: 31, name: 'V000000000031_unknown_user.js', username: '', startedAt: 3, finishedAt: 4});
@@ -226,12 +219,15 @@ describe('FirestoreMigrationRecords', () => {
       ['checksum type', {...validRecord, checksum: 41}],
       ['dryRun type', {...validRecord, dryRun: 'false'}],
     ];
+    const missingTimestamp = {...validRecord};
+    Reflect.deleteProperty(missingTimestamp, 'timestamp');
+    invalidRecords.push(['missing timestamp', missingTimestamp]);
 
     for (const [name, record] of invalidRecords) {
       const collection = {
         path: 'history',
         doc: () => ({create: async () => undefined, delete: async () => undefined}),
-        orderBy: () => ({get: async () => ({docs: [{id: '41', data: () => record}]})}),
+        get: async () => ({docs: [{id: '41', data: () => record}]}),
       };
       const service = new FirestoreMigrationRecords(collection);
 
@@ -247,10 +243,10 @@ describe('FirestoreMigrationRecords', () => {
     const collection = {
       path: 'history',
       doc: () => ({create: async () => undefined, delete: async () => undefined}),
-      orderBy: () => ({get: async () => ({docs: [{
+      get: async () => ({docs: [{
         id: '41',
         data: () => ({timestamp: 40, name: 'V000000000040_history.js', username: 'tester', startedAt: 4, finishedAt: 5}),
-      }]})}),
+      }]}),
     };
     const service = new FirestoreMigrationRecords(collection);
 
@@ -264,7 +260,7 @@ describe('FirestoreMigrationRecords', () => {
     const collection = {
       path: 'history',
       doc: () => ({create: async () => { throw new Error('already exists'); }, delete: async () => undefined}),
-      orderBy: () => ({get: async () => ({docs: []})}),
+      get: async () => ({docs: []}),
     };
     const service = new FirestoreMigrationRecords(collection);
     const details = {timestamp: 40, name: 'V000000000040_duplicate.js', username: 'tester', startedAt: 4, finishedAt: 5};
