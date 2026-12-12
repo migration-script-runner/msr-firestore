@@ -1,0 +1,83 @@
+name: Bug report
+description: Report a reproducible defect in the MSR Cloud Firestore adapter
+title: "Bug: "
+labels: [bug]
+assignees: [vlavrynovych]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        This repository adapts MSR to Cloud Firestore; it does not target Firebase
+        Realtime Database. Do not report security vulnerabilities here. Follow
+        [SECURITY.md](https://github.com/migration-script-runner/msr-firestore/blob/main/SECURITY.md).
+        Never post credentials, connection strings, tokens, private data, or unsanitized logs.
+  - type: input
+    id: adapter_version
+    attributes:
+      label: MSR Firestore package version
+      placeholder: "e.g. 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: node_version
+    attributes:
+      label: Node.js version
+      placeholder: "e.g. 22.14.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: firestore_environment
+    attributes:
+      label: Cloud Firestore environment
+      description: Cloud Firestore is a managed service without a user-pinned server version.
+      options:
+        - Cloud Firestore (managed)
+        - Firestore Emulator
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: emulator_version
+    attributes:
+      label: Firestore Emulator version (if applicable)
+      placeholder: "e.g. 1.22.0, or not applicable"
+  - type: input
+    id: sdk_version
+    attributes:
+      label: Google Cloud Firestore Node.js SDK version
+      placeholder: "e.g. 9.4.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: migration_type
+    attributes:
+      label: Migration operation affected
+      options:
+        - Data migration
+        - Schema/history operation
+        - CLI or runner configuration
+        - Connection or authentication setup
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Safe steps to reproduce
+      description: Provide a minimal example and say whether it reproduces with the local Firestore Emulator. Do not include live project identifiers or connection details.
+      placeholder: Numbered steps and sanitized example input
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and sanitized logs
+      description: Remove credentials, tokens, project identifiers, document data, and personal information before sharing.
+    validations:
+      required: true
