@@ -1,9 +1,9 @@
+import console from 'node:console';
 import {promises as fs} from 'node:fs';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
+import process from 'node:process';
+import {pathToFileURL, URL} from 'node:url';
 
-export const DEFAULT_SONAR_PROJECT_KEY = 'migration-script-runner_msr-firebase';
-export const DEFAULT_SONAR_ORGANIZATION = 'vlavrynovych';
 export const DEFAULT_PAGE_SIZE = 50;
 
 /**
@@ -36,11 +36,11 @@ export function buildSonarIssueSearchUrl(projectKey, organization, pullRequestNu
  * @param {string} options.projectKey SonarCloud project key.
  * @param {string} options.organization SonarCloud organization key.
  * @param {number} options.pullRequestNumber Pull request number.
- * @param {typeof fetch} [options.fetchImpl] Fetch implementation, injectable for tests.
+ * @param {typeof globalThis.fetch} [options.fetchImpl] Fetch implementation, injectable for tests.
  * @param {number} [options.pageSize] Number of findings per page.
  * @returns {Promise<Record<string, unknown>>} Standardized report with all raw findings.
  */
-export async function fetchSonarReport({projectKey, organization, pullRequestNumber, fetchImpl = fetch, pageSize = DEFAULT_PAGE_SIZE}) {
+export async function fetchSonarReport({projectKey, organization, pullRequestNumber, fetchImpl = globalThis.fetch, pageSize = DEFAULT_PAGE_SIZE}) {
     if (!Number.isInteger(pullRequestNumber) || pullRequestNumber < 1) {
         throw new RangeError('Pull request number must be a positive integer');
     }
@@ -114,14 +114,14 @@ export async function fetchSonarReport({projectKey, organization, pullRequestNum
 /**
  * Parses command-line arguments for the report command.
  * @param {string[]} args Command-line arguments.
- * @param {NodeJS.ProcessEnv} [environment] Environment values for defaults.
+ * @param {NodeJS.ProcessEnv} [environment] Explicit SonarCloud project and organization values.
  * @returns {{pullRequestNumber: number, projectKey: string, organization: string, pageSize: number, format: string, outputPath?: string}} Parsed options.
  */
 export function parseArguments(args, environment = process.env) {
     const options = {
         pullRequestNumber: undefined,
-        projectKey: environment.SONAR_PROJECT_KEY ?? DEFAULT_SONAR_PROJECT_KEY,
-        organization: environment.SONAR_ORGANIZATION ?? DEFAULT_SONAR_ORGANIZATION,
+        projectKey: environment.SONAR_PROJECT_KEY,
+        organization: environment.SONAR_ORGANIZATION,
         pageSize: DEFAULT_PAGE_SIZE,
         format: 'markdown',
         outputPath: undefined
@@ -156,10 +156,10 @@ export function parseArguments(args, environment = process.env) {
         throw new RangeError('Provide a positive pull request number with --pr');
     }
     if (typeof options.projectKey !== 'string' || !options.projectKey.trim()) {
-        throw new TypeError('Provide the Firebase SonarCloud project key with --project or SONAR_PROJECT_KEY');
+        throw new TypeError('Provide a verified SonarCloud project key with --project or SONAR_PROJECT_KEY');
     }
     if (typeof options.organization !== 'string' || !options.organization.trim()) {
-        throw new TypeError('Provide the SonarCloud organization key with --organization or SONAR_ORGANIZATION');
+        throw new TypeError('Provide a verified SonarCloud organization with --organization or SONAR_ORGANIZATION');
     }
     if (!Number.isInteger(options.pageSize) || options.pageSize < 1) {
         throw new RangeError('--page-size must be a positive integer');

@@ -1,30 +1,28 @@
 ---
 name: msr-docs-maintenance
-description: Use when changing MSR Firebase user or contributor documentation and coordinating updates across the README, docs site, migration guide, changelog, or release notes.
+description: Use when changing MSR Firestore user or contributor documentation and coordinating README, support-boundary, and future docs/changelog work.
 ---
 
-# MSR Firebase documentation maintenance
+# MSR Firestore documentation maintenance
 
-Use this skill to locate the right documentation, keep it aligned with the repository, and verify the published docs build. Follow [AGENTS.md](../../../AGENTS.md) and make only the documentation changes relevant to the request.
+Use this skill to locate the right documentation, keep it aligned with the repository, and verify it with tooling that exists in the checkout. Follow [AGENTS.md](../../../AGENTS.md) and make only the documentation changes relevant to the request.
 
 ## Documentation map
 
-- `README.md` is the repository landing page: product summary, feature highlights, quick start, and current release highlights.
-- `docs/` contains the Jekyll site. Start at `docs/index.md` for Home, `docs/features.md` for the feature overview, `docs/getting-started.md` for initial setup, and the relevant `docs/cli-usage/`, `docs/library-usage/`, `docs/api/`, or `docs/writing-migrations/` guide for details.
-- `docs/version-migration/index.md` is the policy and navigation for upgrade guides. Update it when adding, removing, or renaming a guide; keep front matter and generated links consistent.
-- `CHANGELOG.md` is the root release history and follows Keep a Changelog. Verify entries against merged issues, code, and package metadata; do not describe a draft as published or invent dates.
-- `docs/README.md` describes the documentation source tree and contributor workflow. Change it only when that structure or workflow changes.
-- `.github/workflows/` defines repository automation. For workflow behavior that affects contributors, keep `docs/cli-usage/ci-cd.md` accurate. Avoid promoting internal maintenance details as product features unless the request calls for them.
+- `README.md` is the current user-facing landing page for the Cloud Firestore adapter, its supported migration path, limitations, and verified setup commands.
+- `SUPPORT-MATRIX.md` records the evidence-backed v1.0.0 product boundaries. Keep it aligned with actual code, tests, and owner-confirmed scope; distinguish supported behavior from deferred and unsupported behavior.
+- `AGENTS.md` is repository-maintainer guidance, not product documentation. Update it only when repository procedures or the repository map change.
+- There is currently no `docs/` tree, documentation site, `CHANGELOG.md`, or docs build/link-check script. [Issue #10](https://github.com/migration-script-runner/msr-firestore/issues/10) owns preparing v1.0.0 user documentation and the changelog. Do not invent Jekyll pages, navigation, or a `docs:build` command. Once that work lands, inspect its actual structure and package scripts before applying site-specific procedures.
+- `.github/workflows/` currently defines Node.js/Firestore Emulator tests, production dependency auditing, PR title validation, and tag-triggered npm publishing. There is no docs workflow because a docs site has not been established. Avoid describing internal repository maintenance as a product feature unless requested.
 
 ## Choose the affected pages
 
 First identify the user or maintainer action changed, then follow it to the page that explains that action. Examples:
 
-- Credential or connection changes: check Getting Started, CLI configuration, library configuration, and connection examples as applicable.
-- CLI behavior: check the CLI reference and the guide that explains the workflow; avoid duplicating shared option definitions.
-- Public API or migration behavior: check API/JSDoc examples and the version migration guide when users must change code or configuration.
-- CI workflow changes: update the CI/CD guide; update README highlights only when the change is useful to readers landing on the repository.
-- Release preparation: reconcile README highlights, `CHANGELOG.md`, and the migration guide with the verified release scope. Update navigation only if a page or route changes.
+- Credential or connection behavior: check README examples and the isolated Emulator setup; clearly separate Emulator configuration from real Google Cloud authentication.
+- Public API or migration behavior: check exported TypeScript declarations, source JSDoc, README examples, and `SUPPORT-MATRIX.md`.
+- CI workflow changes: update contributor-facing documentation only if it exists and describes the changed workflow; do not create a site as an incidental CI change.
+- Release preparation: reconcile README, `CHANGELOG.md`, and any migration guide only after their paths and policies are established. Verify release scope from merged PRs and package metadata.
 
 Do not edit every page in the map by default. Preserve accurate content and update only pages whose instructions or links are affected.
 
@@ -32,6 +30,6 @@ Do not edit every page in the map by default. Preserve accurate content and upda
 
 - Check implementation, public types, package scripts, workflow triggers, merged PRs, and issue scope before making claims.
 - Keep examples executable in principle: initialize required variables, use current exports and option names, and match the documented configuration precedence.
-- Use existing Jekyll link conventions and verify relative paths, front matter, page titles, and navigation after moving or adding pages.
+- Use only documentation structure and link conventions present in the checkout. Verify Markdown links, commands, and package exports in the affected files.
 - For release and migration text, use [CHANGELOG and migration guides](../msr-release-changelog/SKILL.md). For a GitHub draft release, use [GitHub Release notes](../msr-github-release-notes/SKILL.md); changing a draft does not authorize publishing it or creating a tag.
-- Run `npm run docs:build` and `git diff --check` for documentation changes. Run code tests only when implementation or test behavior is also changed or the user asks for them.
+- For documentation-only changes, run `git diff --check` and manually verify changed links and commands; no docs build/link-check command currently exists. Run code checks when implementation or test behavior also changes or when requested.

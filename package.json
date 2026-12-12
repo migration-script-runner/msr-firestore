@@ -22,7 +22,7 @@
     "prepare": "husky",
     "clean": "rimraf ./dist",
     "build": "npm run clean && tsc --project tsconfig.json",
-    "lint": "eslint src test type-tests scripts eslint.config.mjs",
+    "lint": "eslint src test type-tests scripts .agents/skills/msr-github-pr/scripts/manage-pr.mjs .agents/skills/msr-sonar-report/scripts/get-sonar-report.mjs eslint.config.mjs",
     "typecheck": "tsc --noEmit --project tsconfig.tests.json && npm run test:types",
     "test:types": "tsc --noEmit --project tsconfig.type-tests.json",
     "test:scripts": "node --test test/scripts/*.test.mjs",
