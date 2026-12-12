@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a Cloud Firestore adapter capability or improvement
+title: "Feature: "
+labels: [enhancement]
+assignees: [vlavrynovych]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        This repository targets Cloud Firestore, not Firebase Realtime Database.
+        Do not include credentials, connection strings, tokens, private data, or
+        details of an undisclosed security vulnerability. See
+        [SECURITY.md](https://github.com/migration-script-runner/msr-firestore/blob/main/SECURITY.md)
+        for vulnerability reporting instructions.
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Cloud Firestore use case
+      description: Who needs this, and what Firestore migration problem should it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: intended_behavior
+    attributes:
+      label: Intended migration behavior
+      description: Describe the expected behavior, including relevant Firestore documents, collections, or migration lifecycle where useful.
+    validations:
+      required: true
+  - type: input
+    id: package_version
+    attributes:
+      label: MSR Firestore package version (if applicable)
+      placeholder: "e.g. 1.0.0"
+  - type: input
+    id: core_version
+    attributes:
+      label: MSR Core version (if applicable)
+      placeholder: "e.g. 1.0.0"
