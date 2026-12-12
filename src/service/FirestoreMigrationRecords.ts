@@ -11,9 +11,7 @@ interface MigrationHistoryCollection {
         create(data: DocumentData): Promise<unknown>;
         delete(): Promise<unknown>;
     };
-    orderBy(field: string, direction: 'asc'): {
-        get(): Promise<{docs: Array<{id: string; data(): unknown}>}>;
-    };
+    get(): Promise<{docs: Array<{id: string; data(): unknown}>}>;
 }
 
 /** Persists Core migration history in a dedicated Firestore collection. */
@@ -36,8 +34,8 @@ export class FirestoreMigrationRecords implements IMigrationScript<IFirestoreDB>
      * @throws {TypeError} If a stored document does not match the Core history contract.
      */
     async getAllExecuted(): Promise<MigrationScript<IFirestoreDB>[]> {
-        const snapshot = await this.collection.orderBy('timestamp', 'asc').get();
-        return snapshot.docs.map((document) => {
+        const snapshot = await this.collection.get();
+        const migrations = snapshot.docs.map((document) => {
             const record = parseHistoryRecord(document.data());
             if (document.id !== String(record.timestamp)) {
                 throw new TypeError('Firestore migration history document ID does not match its timestamp.');
@@ -46,6 +44,7 @@ export class FirestoreMigrationRecords implements IMigrationScript<IFirestoreDB>
             Object.assign(migration, record);
             return migration;
         });
+        return migrations.sort((left, right) => left.timestamp - right.timestamp);
     }
 
     /**
