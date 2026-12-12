@@ -5,7 +5,7 @@ import { dirname, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const packageJson = JSON.parse(
     readFileSync(resolve(repositoryRoot, 'package.json'), 'utf8')
 );
@@ -13,7 +13,13 @@ const packageLock = JSON.parse(
     readFileSync(resolve(repositoryRoot, 'package-lock.json'), 'utf8')
 );
 const coverageConfig = JSON.parse(
-    readFileSync(resolve(repositoryRoot, '.c8rc.json'), 'utf8')
+    readFileSync(resolve(repositoryRoot, '.nycrc'), 'utf8')
+);
+const unitMochaConfig = JSON.parse(
+    readFileSync(resolve(repositoryRoot, '.mocharc.json'), 'utf8')
+);
+const integrationMochaConfig = JSON.parse(
+    readFileSync(resolve(repositoryRoot, '.mocharc.integration.json'), 'utf8')
 );
 
 test('package identity and repository metadata agree', () => {
@@ -43,9 +49,14 @@ test('runtime and database dependencies match the support decisions', () => {
     assert.equal(packageLock.packages[''].version, packageJson.version);
     assert.equal(packageLock.packages[''].engines.node, packageJson.engines.node);
     assert.deepEqual(packageLock.packages[''].dependencies, packageJson.dependencies);
-    assert.equal(packageJson.devDependencies.c8, '12.0.0');
+    assert.equal(Object.hasOwn(packageJson.devDependencies, 'c8'), false);
+    assert.match(packageJson.devDependencies.nyc, /^\^18\./);
+    assert.match(packageJson.devDependencies.mocha, /^\^12\./);
+    assert.match(packageJson.devDependencies.chai, /^\^4\./);
     assert.equal(packageJson.devDependencies.husky, '9.1.7');
-    assert.equal(packageLock.packages[''].devDependencies.c8, packageJson.devDependencies.c8);
+    assert.equal(packageLock.packages[''].devDependencies.nyc, packageJson.devDependencies.nyc);
+    assert.equal(packageLock.packages[''].devDependencies.mocha, packageJson.devDependencies.mocha);
+    assert.equal(packageLock.packages[''].devDependencies.chai, packageJson.devDependencies.chai);
     assert.equal(packageLock.packages[''].devDependencies.husky, packageJson.devDependencies.husky);
 });
 
@@ -55,12 +66,20 @@ test('strict coverage gate is local and covers executable adapter output', () =>
 
     assert.equal(packageJson.scripts.prepare, 'husky');
     assert.match(preCommit, /npm run test:coverage:strict/);
-    assert.match(packageJson.scripts['test:coverage:strict'], /--lines 100 --functions 100 --branches 100 --statements 100/);
-    assert.match(packageJson.scripts['test:coverage:unit'], /c8 node --test/);
+    assert.match(preCommit, /npm run typecheck/);
+    assert.match(preCommit, /npm run build/);
+    assert.match(preCommit, /npm run lint/);
+    assert.match(preCommit, /npm run test:scripts/);
+    assert.match(packageJson.scripts['test:coverage:strict'], /nyc report --check-coverage --lines 100 --functions 100 --branches 100 --statements 100/);
+    assert.match(packageJson.scripts['test:coverage:unit'], /nyc mocha/);
     assert.match(packageJson.scripts['test:coverage:integration'], /run-firestore-integration\.mjs/);
-    assert.deepEqual(coverageConfig.include, ['dist/**/*.js']);
-    assert.ok(coverageConfig.exclude.includes('dist/interface/**/*.js'));
-    assert.equal(coverageConfig['exclude-after-remap'], false);
+    assert.deepEqual(coverageConfig.include, ['src/**/*.ts']);
+    assert.ok(coverageConfig.exclude.includes('src/interface/**/*.ts'));
+    assert.equal(coverageConfig['report-dir'], 'reports/coverage');
+    assert.deepEqual(unitMochaConfig.spec, ['test/unit/**/*.test.ts']);
+    assert.deepEqual(integrationMochaConfig.spec, ['test/integration/**/*.test.ts']);
+    assert.match(packageJson.scripts.test, /npm run test:unit/);
+    assert.match(packageJson.scripts.test, /npm run test:integration/);
     assert.doesNotMatch(workflow, /test:coverage:strict/);
 });
 

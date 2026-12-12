@@ -39,8 +39,5 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run build, lint, type, and package tests
+      - name: Run build, lint, type, unit, and Firestore Emulator integration tests
         run: npm test
-
-      - name: Run isolated Cloud Firestore Emulator smoke test
-        run: npm run test:integration

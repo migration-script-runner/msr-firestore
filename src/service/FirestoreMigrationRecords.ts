@@ -1,10 +1,20 @@
 import { userInfo } from 'node:os';
 import { MigrationScript } from '@migration-script-runner/core';
 import type { IMigrationInfo, IMigrationScript } from '@migration-script-runner/core';
-import type { CollectionReference, DocumentData } from '@google-cloud/firestore';
+import type { DocumentData } from '@google-cloud/firestore';
 import type { IFirestoreDB } from '../interface/IFirestoreDB';
 
 type HistoryRecord = IMigrationInfo & DocumentData;
+
+interface MigrationHistoryCollection {
+    doc(id: string): {
+        create(data: DocumentData): Promise<unknown>;
+        delete(): Promise<unknown>;
+    };
+    orderBy(field: string, direction: 'asc'): {
+        get(): Promise<{docs: Array<{id: string; data(): unknown}>}>;
+    };
+}
 
 /** Persists Core migration history in a dedicated Firestore collection. */
 export class FirestoreMigrationRecords implements IMigrationScript<IFirestoreDB> {
@@ -15,7 +25,7 @@ export class FirestoreMigrationRecords implements IMigrationScript<IFirestoreDB>
      * @param currentUsername - Host username provider used when migration metadata has no username.
      */
     constructor(
-        private readonly collection: CollectionReference,
+        private readonly collection: MigrationHistoryCollection,
         private readonly currentUsername: () => string = () => userInfo().username,
     ) {}
 
