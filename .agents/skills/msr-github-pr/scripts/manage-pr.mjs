@@ -3,7 +3,8 @@
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
-import {pathToFileURL} from 'node:url';
+import process from 'node:process';
+import {pathToFileURL, URL} from 'node:url';
 
 const HELP = `Usage: node .agents/skills/msr-github-pr/scripts/manage-pr.mjs --issue <number> --title "#<number>: <title>" --base <branch> --body-file <path> [--head <branch>]
 
@@ -80,7 +81,12 @@ function run(command, args, input) {
 }
 
 function runGh(args, input) {
-    return run('gh', args, input);
+    const repositoryRoot = runGit(['rev-parse', '--show-toplevel']);
+    return runGitHubCommand(args, {
+        currentDirectory: process.cwd(),
+        repositoryRoot,
+        execute: ghArgs => run('gh', ghArgs, input)
+    });
 }
 
 function runGit(args) {
@@ -110,11 +116,61 @@ function assertPushedCleanBranch(branch) {
     }
 }
 
-function assertProjectRoot() {
-    const root = runGit(['rev-parse', '--show-toplevel']);
-    if (path.resolve(root) !== path.resolve(process.cwd())) {
-        throw new Error('Run this helper from the MSR Firebase project directory');
+export function validateRepositoryRoot(currentDirectory, repositoryRoot) {
+    if (path.resolve(repositoryRoot) !== path.resolve(currentDirectory)) {
+        throw new Error('Run this helper from the MSR Firestore repository root');
     }
+}
+
+export function runGitHubCommand(args, {currentDirectory, repositoryRoot, execute}) {
+    validateRepositoryRoot(currentDirectory, repositoryRoot);
+    return execute(args);
+}
+
+export function parseGitHubRepositorySlug(repositoryUrl) {
+    if (typeof repositoryUrl !== 'string' || repositoryUrl.trim().length === 0) {
+        throw new TypeError('The package repository URL must be a non-empty string');
+    }
+
+    const normalizedUrl = repositoryUrl.trim().replace(/^git\+/, '').replace(/^git@github\.com:/, 'https://github.com/');
+    let parsedUrl;
+    try {
+        parsedUrl = new URL(normalizedUrl);
+    } catch {
+        throw new TypeError('The package repository URL must identify a GitHub repository');
+    }
+    if (parsedUrl.hostname !== 'github.com') {
+        throw new TypeError('The package repository URL must identify a github.com repository');
+    }
+
+    const pathParts = parsedUrl.pathname.replace(/\.git$/, '').split('/').filter(Boolean);
+    if (pathParts.length !== 2) {
+        throw new TypeError('The package repository URL must include an owner and repository name');
+    }
+    return pathParts.join('/');
+}
+
+export function assertRepositoryIdentity(expectedRepository, actualRepository) {
+    if (expectedRepository !== actualRepository) {
+        throw new Error(`GitHub repository ${actualRepository} does not match package metadata ${expectedRepository}`);
+    }
+}
+
+export function assertDraftPullRequest(pullRequest) {
+    if (pullRequest.isDraft !== true) {
+        throw new Error(`PR #${pullRequest.number} is not a draft`);
+    }
+}
+
+function assertRepositoryRoot() {
+    const root = runGit(['rev-parse', '--show-toplevel']);
+    validateRepositoryRoot(process.cwd(), root);
+}
+
+function packageRepositorySlug() {
+    const packageJsonPath = path.resolve(process.cwd(), 'package.json');
+    const packageJson = parseJson(readFileSync(packageJsonPath, 'utf8'), 'package metadata');
+    return parseGitHubRepositorySlug(packageJson.repository?.url);
 }
 
 function assertRemoteBranchExists(repository, branch) {
@@ -194,11 +250,10 @@ function main(args) {
         return;
     }
 
-    assertProjectRoot();
+    assertRepositoryRoot();
+    const expectedRepository = packageRepositorySlug();
     const repository = parseJson(runGh(['repo', 'view', '--json', 'nameWithOwner']), 'repository metadata').nameWithOwner;
-    if (repository !== 'migration-script-runner/msr-firebase') {
-        throw new Error('Expected migration-script-runner/msr-firebase, received ' + repository);
-    }
+    assertRepositoryIdentity(expectedRepository, repository);
     const body = readFileSync(input.bodyFile, 'utf8');
     validatePullRequestInput(input.issueNumber, input.title, body);
     const issue = parseJson(runGh(['issue', 'view', String(input.issueNumber), '--json', 'milestone,assignees,labels']), 'issue metadata');
@@ -217,12 +272,15 @@ function main(args) {
     const [owner, repositoryName] = repository.split('/');
     const assignees = issue.assignees.map(assignee => assignee.login);
     const labels = pullRequestLabels(issue.labels.map(label => label.name));
-    const candidates = parseJson(runGh(['pr', 'list', '--head', head, '--state', 'all', '--json', 'number,state,baseRefName']), 'pull request list');
+    const candidates = parseJson(runGh(['pr', 'list', '--head', head, '--state', 'all', '--json', 'number,state,baseRefName,isDraft']), 'pull request list');
     const openCandidates = candidates.filter(candidate => candidate.state === 'OPEN');
     if (openCandidates.length > 1) {
         throw new Error(`Branch ${head} has multiple open PRs; select one manually before continuing`);
     }
     const active = openCandidates[0];
+    if (active) {
+        assertDraftPullRequest(active);
+    }
     if (!active && candidates.length) {
         throw new Error(`Branch ${head} already has a closed PR (#${candidates[0].number}); refusing to create a duplicate`);
     }
@@ -234,7 +292,7 @@ function main(args) {
         operation = 'Updated';
         synchronizePullRequest(pullRequestNumber, input, base, milestoneTitle, assignees, labels);
     } else {
-        const createArgs = ['pr', 'create', '--head', head, '--base', base, '--title', input.title, '--body-file', input.bodyFile];
+        const createArgs = ['pr', 'create', '--head', head, '--base', base, '--title', input.title, '--body-file', input.bodyFile, '--draft'];
         if (milestoneTitle) {
             createArgs.push('--milestone', milestoneTitle);
         }
@@ -251,11 +309,11 @@ function main(args) {
 
     linkIssueInDevelopment(owner, repositoryName, input.issueNumber, pullRequestNumber);
     const pr = parseJson(
-        runGh(['pr', 'view', String(pullRequestNumber), '--json', 'url,title,baseRefName,headRefName,milestone,assignees,labels']),
+        runGh(['pr', 'view', String(pullRequestNumber), '--json', 'url,title,baseRefName,headRefName,milestone,assignees,labels,isDraft']),
         'updated PR metadata'
     );
-    if (pr.title !== input.title || pr.baseRefName !== base || pr.headRefName !== head) {
-        throw new Error(`PR #${pullRequestNumber} metadata did not match the requested title, base, and head`);
+    if (pr.title !== input.title || pr.baseRefName !== base || pr.headRefName !== head || pr.isDraft !== true) {
+        throw new Error(`PR #${pullRequestNumber} metadata did not match the requested title, base, head, and draft state`);
     }
     const actualLabels = pr.labels.map(label => label.name).sort();
     const expectedLabels = [...labels].sort();

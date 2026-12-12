@@ -80,4 +80,4 @@ Use only commands verified in the current repository. Do not assume package scri
 
 ## Agent Skills
 
-The available `.agents/skills/` files were copied from MSR Firebase and may contain procedures specific to that adapter. Read a skill before using it, and apply it only where its stated scope and instructions fit the current task. Do not treat Firebase-specific setup, commands, paths, or product behavior as Firestore facts.
+The `.agents/skills/` directory contains repository-specific procedures for commit workflow, documentation maintenance, GitHub pull requests, release notes, changelogs, and SonarCloud reports. Read the applicable skill before using it and follow any stated prerequisite. SonarCloud reporting is conditional on a maintainer confirming a project integration and identifiers. Do not infer Firestore setup, commands, paths, or product behavior from examples for another adapter.
