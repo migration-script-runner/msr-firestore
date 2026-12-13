@@ -2,9 +2,20 @@
 
 Cloud Firestore adapter for Migration Script Runner (MSR), backed by the Google Cloud Firestore server SDK.
 
+The package manifest is version `1.0.0`. Check package availability in the npm registry before installing; this repository has no GitHub release or version tag yet. This adapter targets **Cloud Firestore**, not Firebase Realtime Database.
+
 [![Coverage Status](https://coveralls.io/repos/github/migration-script-runner/msr-firestore/badge.svg?branch=main)](https://coveralls.io/github/migration-script-runner/msr-firestore?branch=main)
 
 [💻 GitHub](https://github.com/migration-script-runner/msr-firestore)
+
+## Documentation
+
+- [Documentation index](docs/README.md)
+- [Getting started](docs/getting-started.md)
+- [API reference](docs/api-reference.md)
+- [Writing migrations](docs/writing-migrations.md)
+- [v1.0.0 support matrix](SUPPORT-MATRIX.md)
+- [Changelog](CHANGELOG.md)
 
 # Quick start
 
@@ -29,6 +40,7 @@ async function migrate() {
   const config = new FirestoreConfig();
   config.projectId = process.env.GOOGLE_CLOUD_PROJECT;
   config.folder = './migrations';
+  config.filePatterns = [/^V(\d{12})_.*\.js$/];
 
   const runner = await FirestoreRunner.getInstance({config});
   try {
@@ -46,7 +58,7 @@ The server SDK uses [Application Default Credentials](https://docs.cloud.google.
 
 ## Current scope and limits
 
-The package exposes `FirestoreConfig`, `FirestoreDB`, `IFirestoreDB`, `FirestoreRunner`, and `FirestoreRunnerOptions` for a library-based migration path. The support matrix does not select a CLI, so the package does not expose `createCLI()` or a command-line interface.
+The package exposes `FirestoreConfig`, `FirestoreDB`, `IFirestoreDB`, `FirestoreRunner`, and `FirestoreRunnerOptions` for a library-based migration path. It does not expose `createCLI()` or ship a command-line interface. See the [API reference](docs/api-reference.md).
 
 The v1.0.0 support boundary requires deployments to run one migration runner at a time. A whole migration is not atomic: if a migration fails after writing documents, those effects can remain while its success record is absent. Design migrations so operators can safely reconcile or rerun them. Firestore callback transactions are available explicitly through `db.runTransaction`; Firestore may replay the callback, so keep external side effects outside it. Core-managed transaction modes, adapter-managed backup/restore, and distributed locking are not provided. The adapter validates configuration before creating a client and requires Core transaction mode `NONE`, backup mode `MANUAL`, rollback strategy `NONE`, and disabled locking.
 
