@@ -10,9 +10,10 @@ Use this skill to locate the right documentation, keep it aligned with the repos
 ## Documentation map
 
 - `README.md` is the current user-facing landing page for the Cloud Firestore adapter, its supported migration path, limitations, and verified setup commands.
+- `docs/README.md` is the hand-maintained documentation index; `docs/getting-started.md`, `docs/api-reference.md`, and `docs/writing-migrations.md` cover the verified library API and Cloud Firestore use cases.
 - `SUPPORT-MATRIX.md` records the evidence-backed v1.0.0 product boundaries. Keep it aligned with actual code, tests, and owner-confirmed scope; distinguish supported behavior from deferred and unsupported behavior.
 - `AGENTS.md` is repository-maintainer guidance, not product documentation. Update it only when repository procedures or the repository map change.
-- There is currently no `docs/` tree, documentation site, `CHANGELOG.md`, or docs build/link-check script. [Issue #10](https://github.com/migration-script-runner/msr-firestore/issues/10) owns preparing v1.0.0 user documentation and the changelog. Do not invent Jekyll pages, navigation, or a `docs:build` command. Once that work lands, inspect its actual structure and package scripts before applying site-specific procedures.
+- `CHANGELOG.md` records changes traceable to merged work. The Markdown guides are not a generated documentation site; there is no docs build or link-check script. Do not invent Jekyll pages, hosted navigation, or a `docs:build` command. Inspect the actual structure and package scripts before applying site-specific procedures.
 - `.github/workflows/` currently defines Node.js/Firestore Emulator tests, production dependency auditing, PR title validation, and tag-triggered npm publishing. There is no docs workflow because a docs site has not been established. Avoid describing internal repository maintenance as a product feature unless requested.
 
 ## Choose the affected pages

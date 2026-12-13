@@ -11,6 +11,8 @@ Before implementing Core integration, inspect the current MSR Core interfaces an
 ## Repository Map
 
 - `README.md`: project purpose, current development status, and license link.
+- `docs/README.md`, `docs/getting-started.md`, `docs/api-reference.md`, and `docs/writing-migrations.md`: hand-maintained Markdown user documentation; no generated docs site or docs build/link-check command is configured.
+- `CHANGELOG.md`: traceable release history; do not date or call a version released without release evidence.
 - `LICENSE`: the repository's license terms.
 - `package.json` and `package-lock.json`: npm package metadata, dependencies, supported scripts, and coverage commands.
 - `firebase.json` and `firestore.rules`: local Cloud Firestore Emulator configuration and deny-all client rules used by the integration harness; no Realtime Database emulator is configured.
@@ -27,7 +29,7 @@ Before implementing Core integration, inspect the current MSR Core interfaces an
 - `.gitignore` and `.npmrc`: generated-file exclusions and lockfile format.
 - `.nvmrc`: local Node.js 22 development line; supported LTS lines are recorded in `package.json` and `README.md`.
 - `.agents/skills/`: agent procedures copied from another MSR repository; check their scope before applying them here.
-- `.github/workflows/`: GitHub Actions for Node.js/Firestore Emulator tests, production dependency audit, pull request title validation, and tag-triggered npm publishing; documentation-site CI is deferred until the docs site exists.
+- `.github/workflows/`: GitHub Actions for Node.js/Firestore Emulator tests, production dependency audit, pull request title validation, and tag-triggered npm publishing; docs CI remains deferred until a documentation site/build exists.
 
 Re-check the repository before referring to files that are not listed here. Add paths to this map only when those files exist.
 

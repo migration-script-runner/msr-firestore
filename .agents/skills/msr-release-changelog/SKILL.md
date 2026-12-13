@@ -10,7 +10,7 @@ Follow [AGENTS.md](../../../AGENTS.md) and verify the current documentation stru
 ## Scope and accuracy
 
 - [Firestore issue #10](https://github.com/migration-script-runner/msr-firestore/issues/10) owns preparing the v1.0.0 user documentation and changelog. Coordinate with that issue and do not create duplicate documentation work.
-- This checkout currently has no `CHANGELOG.md`, `docs/` tree, version-migration index, or documentation build command. Do not refer to Firebase pages or assume an upgrade guide is required. Issue #10's scope makes a migration guide conditional on there being pre-release API or users who need upgrade instructions.
+- `CHANGELOG.md` and a hand-maintained `docs/` tree now exist. There is no version-migration index or documentation build command. Do not refer to Firebase pages or assume an upgrade guide is required; add one only when pre-release API or known users need upgrade instructions.
 - Before editing, verify the target package version, published release state, and merged changes included in the release.
 - Summarize only traceable changes. Do not invent dates, breaking changes, compatibility claims, or issue links.
 - Maintain the root `CHANGELOG.md` as the release history. Do not describe an unpublished version as published, even when a draft release exists.
